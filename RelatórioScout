@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Partida de Futebol</title>
+    <style>
+        :root {
+            --time-a-cor: #3498db;
+            --time-b-cor: #e74c3c;
+            --cor-neutra: #34495e;
+            --fundo-claro: #ecf0f1;
+            --texto-escuro: #2c3e50;
+            --texto-claro: #ecf0f1;
+            --bola-disputa-cor: #f39c12;
+            --cor-destaque: #2980b9;
+            --cor-sucesso: #27ae60;
+            --cor-alerta: #e67e22;
+            --cor-perigo: #c0392b;
+        }
+       
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+       
+        body {
+            padding: 15px;
+            background-color: #f5f5f5;
+            color: var(--texto-escuro);
+            line-height: 1.6;
+        }
+       
+        .painel-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+       
+        .cabecalho {
+            background-color: var(--cor-neutra);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+       
+        .titulo-jogo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+       
+        .input-time {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+            text-align: center;
+            font-weight: bold;
+            width: 200px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+       
+        .input-time:focus {
+            outline: none;
+            border-color: var(--cor-destaque);
+        }
+       
+        .input-time-a {
+            background-color: white;
+            color: var(--time-a-cor);
+            border-color: var(--time-a-cor);
+        }
+       
+        .input-time-b {
+            background-color: white;
+            color: var(--time-b-cor);
+            border-color: var(--time-b-cor);
+        }
+       
+        .vs {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--cor-neutra);
+        }
+       
+        /* Seção de tempo e posse */
+        .secao-tempo-posse {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            padding: 15px;
+            background-color: var(--fundo-claro);
+            border-bottom: 1px solid #ddd;
+        }
+       
+        @media (max-width: 768px) {
+            .secao-tempo-posse {
+                grid-template-columns: 1fr;
+            }
+        }
+       
+        .controle-tempo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+       
+        .tempo-jogo {
+            font-size: 36px;
+            font-weight: bold;
+            min-width: 150px;
+            text-align: center;
+            color: var(--cor-neutra);
+            font-family: 'Courier New', monospace;
+        }
+       
+        .controles-tempo {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+       
+        .botao-tempo {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            min-width: 80px;
+        }
+       
+        .botao-tempo:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+       
+        .botao-iniciar {
+            background-color: var(--cor-sucesso);
+            color: white;
+        }
+       
+        .botao-pausar {
+            background-color: var(--cor-alerta);
+            color: white;
+        }
+       
+        .botao-zerar {
+            background-color: #95a5a6;
+            color: white;
+        }
+       
+        .controle-posse {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+       
+        .titulo-posse {
+            text-align: center;
+            font-weight: bold;
+            color: var(--cor-neutra);
+            font-size: 18px;
+        }
+       
+        .controles-posse {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+       
+        .botao-posse {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            min-width: 100px;
+            transition: all 0.3s;
+        }
+       
+        .botao-posse:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+       
+        .botao-posse-a {
+            background-color: var(--time-a-cor);
+        }
+       
+        .botao-posse-b {
+            background-color: var(--time-b-cor);
+        }
+       
+        .botao-posse-disputa {
+            background-color: var(--bola-disputa-cor);
+        }
+       
+        .tempo-posse {
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+       
+        .info-posse {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+       
+        .info-time {
+            font-size: 16px;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background-color: white;
+        }
+       
+        .info-time-a {
+            color: var(--time-a-cor);
+            border: 1px solid var(--time-a-cor);
+        }
+       
+        .info-time-b {
+            color: var(--time-b-cor);
+            border: 1px solid var(--time-b-cor);
+        }
+       
+        .info-disputa {
+            color: var(--bola-disputa-cor);
+            border: 1px solid var(--bola-disputa-cor);
+        }
+       
+        /* Placar */
+        .placar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px;
+            background-color: var(--cor-neutra);
+            color: white;
+            flex-wrap: wrap;
+        }
+       
+        .placar-time {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 120px;
+        }
+       
+        .nome-time {
+            font-size: 22px;
+            font-weight: bold;
+        }
+       
+        .nome-time-a {
+            color: var(--time-a-cor);
+        }
+       
+        .nome-time-b {
+            color: var(--time-b-cor);
+        }
+       
+        .placar-numero {
+            font-size: 48px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+       
+        .controles-placar {
+            display: flex;
+            gap: 10px;
+        }
+       
+        .botao-placar {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+        }
+       
+        .botao-placar:hover {
+            transform: scale(1.1);
+        }
+       
+        .botao-time-a {
+            background-color: var(--time-a-cor);
+            color: white;
+        }
+       
+        .botao-time-b {
+            background-color: var(--time-b-cor);
+            color: white;
+        }
+       
+        /* Estatísticas gerais */
+        .estatisticas-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+       
+        @media (max-width: 768px) {
+            .estatisticas-container {
+                grid-template-columns: 1fr;
+            }
+        }
+       
+        .secao-estatisticas {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+       
+        .titulo-estatisticas {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+            font-size: 18px;
+        }
+       
+        .estatisticas-time-a .titulo-estatisticas {
+            color: var(--time-a-cor);
+            border-bottom-color: var(--time-a-cor);
+        }
+       
+        .estatisticas-time-b .titulo-estatisticas {
+            color: var(--time-b-cor);
+            border-bottom-color: var(--time-b-cor);
+        }
+       
+        .item-estatistica {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #eee;
+        }
+       
+        .rotulo-estatistica {
+            font-weight: bold;
+            flex: 1;
+        }
+       
+        .controles-estatistica {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+       
+        .valor-estatistica {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+       
+        .botao-estatistica {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+       
+        .botao-estatistica:hover {
+            transform: scale(1.1);
+        }
+       
+        .botao-estatistica-a {
+            background-color: var(--time-a-cor);
+            color: white;
+        }
+       
+        .botao-estatistica-b {
+            background-color: var(--time-b-cor);
+            color: white;
+        }
+       
+        /* Escalação e campo tático */
+        .secao-escalacao {
+            padding: 20px;
+            background-color: var(--fundo-claro);
+            border-top: 1px solid #ddd;
+        }
+       
+        .secao-escalacao h3 {
+            margin-bottom: 15px;
+            color: var(--cor-neutra);
+            text-align: center;
+        }
+       
+        .selecao-time {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+       
+        .botao-selecao-time {
+            padding: 8px 20px;
+            border: 2px solid var(--cor-neutra);
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: white;
+            color: var(--cor-neutra);
+            transition: all 0.3s;
+        }
+       
+        .botao-selecao-time:hover {
+            background-color: var(--fundo-claro);
+        }
+       
+        .botao-selecao-time.ativo {
+            background-color: var(--cor-neutra);
+            color: white;
+        }
+       
+        .campo-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+       
+        .campo-escalacao {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background-color: #2ecc71;
+            border: 5px solid #fff;
+            border-radius: 10px;
+            margin: 0 auto;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+       
+        .linha-meio {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 2px;
+            height: 100%;
+            background-color: #fff;
+        }
+       
+        .circulo-centro {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+       
+        .area-time {
+            position: absolute;
+            width: 20%;
+            height: 60%;
+            border: 2px solid #fff;
+            top: 20%;
+        }
+       
+        .area-time-a {
+            left: 0;
+        }
+       
+        .area-time-b {
+            right: 0;
+        }
+       
+        .jogador-campo {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+       
+        .jogador-campo:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            z-index: 20;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+       
+        .jogador-time-a {
+            background-color: var(--time-a-cor);
+            color: white;
+            border: 2px solid white;
+        }
+       
+        .jogador-time-b {
+            background-color: var(--time-b-cor);
+            color: white;
+            border: 2px solid white;
+        }
+       
+        .legenda-pontuacao {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+       
+        .legenda-pontuacao h4 {
+            margin-bottom: 10px;
+            color: var(--cor-neutra);
+            text-align: center;
+        }
+       
+        .tabela-pontuacao {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+       
+        .tabela-pontuacao th, .tabela-pontuacao td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+       
+        .tabela-pontuacao th {
+            background-color: var(--fundo-claro);
+            color: var(--cor-neutra);
+        }
+       
+        .tabela-pontuacao tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+       
+        .pontos-positivos {
+            color: var(--cor-sucesso);
+            font-weight: bold;
+        }
+       
+        .pontos-negativos {
+            color: var(--cor-perigo);
+            font-weight: bold;
+        }
+       
+        /* Mapa de finalizações */
+        .secao-mapa-finalizacoes {
+            padding: 20px;
+            background-color: white;
+            border-top: 1px solid #ddd;
+            display: none;
+        }
+       
+        .controles-mapa {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+       
+        .botao-mapa {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: var(--cor-neutra);
+            color: white;
+        }
+       
+        .mapa-campo {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background-color: #2ecc71;
+            border: 5px solid #fff;
+            border-radius: 10px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+       
+        .zona-ataque {
+            position: absolute;
+            border: 1px dashed rgba(255,255,255,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: rgba(255,255,255,0.8);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+       
+        .zona-ataque:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+       
+        .marcador-finalizacao {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+       
+        .marcador-time-a {
+            background-color: var(--time-a-cor);
+            border: 1px solid white;
+        }
+       
+        .marcador-time-b {
+            background-color: var(--time-b-cor);
+            border: 1px solid white;
+        }
+       
+        /* Modal de ações do jogador */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+       
+        .conteudo-modal {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+       
+        .cabecalho-modal {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+       
+        .titulo-modal {
+            font-size: 20px;
+            color: var(--cor-neutra);
+        }
+       
+        .botao-fechar {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: all 0.3s;
+        }
+       
+        .botao-fechar:hover {
+            color: var(--cor-perigo);
+            transform: rotate(90deg);
+        }
+       
+        .acoes-jogador {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+       
+        .botao-acao {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+       
+        .botao-acao:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+       
+        .botao-acao-time-a {
+            background-color: var(--time-a-cor);
+            color: white;
+        }
+       
+        .botao-acao-time-b {
+            background-color: var(--time-b-cor);
+            color: white;
+        }
+       
+        .info-jogador {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: var(--fundo-claro);
+            border-radius: 5px;
+        }
+       
+        .info-jogador p {
+            margin-bottom: 5px;
+        }
+       
+        .estatisticas-jogador {
+            margin-top: 15px;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+       
+        .item-estatistica-jogador {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #eee;
+        }
+       
+        /* Estatísticas específicas do goleiro */
+        .estatisticas-goleiro {
+            margin-top: 15px;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+            display: none;
+        }
+       
+        /* Anotações */
+        .secao-anotacoes {
+            padding: 20px;
+            background-color: var(--fundo-claro);
+            border-top: 1px solid #ddd;
+        }
+       
+        .titulo-anotacoes {
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--cor-neutra);
+            text-align: center;
+        }
+       
+        .input-anotacoes {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            font-family: inherit;
+            font-size: 14px;
+        }
+       
+        /* Ações */
+        .secao-acoes {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            background-color: white;
+            border-top: 1px solid #ddd;
+        }
+       
+        .botao-relatorio {
+            padding: 12px 25px;
+            background-color: var(--cor-neutra);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 180px;
+        }
+       
+        .botao-relatorio:hover {
+            background-color: #2c3e50;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+       
+        .botao-relatorio.secundario {
+            background-color: #95a5a6;
+        }
+       
+        /* Modal de relatório */
+        .modal-relatorio {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+       
+        .conteudo-relatorio {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+       
+        .secao-relatorio-time {
+            margin-bottom: 30px;
+        }
+       
+        .cabecalho-relatorio-time {
+            padding: 10px;
+            color: white;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+       
+        .cabecalho-time-a {
+            background-color: var(--time-a-cor);
+        }
+       
+        .cabecalho-time-b {
+            background-color: var(--time-b-cor);
+        }
+       
+        .estatisticas-relatorio {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+       
+        .item-relatorio {
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #eee;
+        }
+       
+        .rotulo-relatorio {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--cor-neutra);
+        }
+       
+        .jogadores-relatorio {
+            margin-top: 20px;
+        }
+       
+        .jogador-relatorio {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: var(--fundo-claro);
+            border-radius: 5px;
+        }
+       
+        .nome-jogador-relatorio {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--cor-neutra);
+        }
+       
+        .estatisticas-jogador-relatorio {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+       
+        .item-estatistica-jogador-relatorio {
+            margin-bottom: 5px;
+        }
+       
+        .nota-jogador {
+            font-weight: bold;
+            color: var(--cor-neutra);
+        }
+       
+        .anotacoes-relatorio {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--fundo-claro);
+            border-radius: 5px;
+        }
+       
+        .titulo-anotacoes-relatorio {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--cor-neutra);
+        }
+       
+        .botoes-relatorio {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+       
+        /* Abas */
+        .abas-container {
+            margin-top: 20px;
+        }
+       
+        .abas-botoes {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 15px;
+        }
+       
+        .aba-botao {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: #f8f8f8;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+       
+        .aba-botao.ativo {
+            background-color: var(--cor-neutra);
+            color: white;
+            border-color: var(--cor-neutra);
+        }
+       
+        .aba-conteudo {
+            display: none;
+        }
+       
+        .aba-conteudo.ativo {
+            display: block;
+        }
+       
+        /* Estilos para impressão */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .modal-relatorio, .modal-relatorio * {
+                visibility: visible;
+            }
+            .modal-relatorio {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                background-color: white;
+                padding: 0;
+                margin: 0;
+            }
+            .conteudo-relatorio {
+                max-width: 100%;
+                box-shadow: none;
+                padding: 20px;
+            }
+            .botao-fechar-relatorio, .botao-imprimir, .botao-exportar {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="painel-container">
+        <div class="cabecalho">
+            <h1>Monitor de Partida de Futebol</h1>
+        </div>
+       
+        <div class="titulo-jogo">
+            <input type="text" class="input-time input-time-a" id="nome-time-a" value="Time A" placeholder="Time A">
+            <span class="vs">X</span>
+            <input type="text" class="input-time input-time-b" id="nome-time-b" value="Time B" placeholder="Time B">
+        </div>
+       
+        <!-- Seção de tempo e posse de bola -->
+        <div class="secao-tempo-posse">
+            <div class="controle-tempo">
+                <div class="tempo-jogo" id="tempo">00:00</div>
+                <div class="controles-tempo">
+                    <button class="botao-tempo botao-iniciar" id="botao-iniciar">Iniciar</button>
+                    <button class="botao-tempo botao-pausar" id="botao-pausar">Pausar</button>
+                    <button class="botao-tempo botao-zerar" id="botao-zerar">Zerar</button>
+                </div>
+            </div>
+           
+            <div class="controle-posse">
+                <div class="titulo-posse">Controle de Posse de Bola</div>
+                <div class="controles-posse">
+                    <button class="botao-posse botao-posse-a" id="posse-time-a">
+                        <span>Time A</span>
+                        <span class="tempo-posse" id="tempo-posse-a">00:00</span>
+                    </button>
+                    <button class="botao-posse botao-posse-disputa" id="posse-disputa">
+                        <span>Bola em Disputa</span>
+                        <span class="tempo-posse" id="tempo-disputa">00:00</span>
+                    </button>
+                    <button class="botao-posse botao-posse-b" id="posse-time-b">
+                        <span>Time B</span>
+                        <span class="tempo-posse" id="tempo-posse-b">00:00</span>
+                    </button>
+                </div>
+                <div class="info-posse">
+                    <div class="info-time info-time-a" id="porcentagem-posse-a">0%</div>
+                    <div class="info-time info-disputa">Tempo Válido: <span id="tempo-valido">00:00</span></div>
+                    <div class="info-time info-time-b" id="porcentagem-posse-b">0%</div>
+                </div>
+            </div>
+        </div>
+       
+        <!-- Placar -->
+        <div class="placar">
+            <div class="placar-time">
+                <div class="nome-time nome-time-a" id="nome-time-a-exibir">Time A</div>
+                <div class="placar-numero" id="placar-time-a">0</div>
+                <div class="controles-placar">
+                    <button class="botao-placar botao-time-a" id="time-a-mais">+</button>
+                    <button class="botao-placar botao-time-a" id="time-a-menos">-</button>
+                </div>
+            </div>
+           
+            <div class="placar-time">
+                <div class="nome-time nome-time-b" id="nome-time-b-exibir">Time B</div>
+                <div class="placar-numero" id="placar-time-b">0</div>
+                <div class="controles-placar">
+                    <button class="botao-placar botao-time-b" id="time-b-mais">+</button>
+                    <button class="botao-placar botao-time-b" id="time-b-menos">-</button>
+                </div>
+            </div>
+        </div>
+       
+        <!-- Estatísticas gerais -->
+        <div class="estatisticas-container">
+            <div class="secao-estatisticas estatisticas-time-a">
+                <h3 class="titulo-estatisticas" id="titulo-estatisticas-time-a">Time A Estatísticas</h3>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Finalizações (no gol):</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-finalizacoes-gol-menos">-</button>
+                        <span class="valor-estatistica" id="time-a-finalizacoes-gol">0</span>
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-finalizacoes-gol-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Finalizações (fora):</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-finalizacoes-fora-menos">-</button>
+                        <span class="valor-estatistica" id="time-a-finalizacoes-fora">0</span>
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-finalizacoes-fora-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Escanteios:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-escanteios-menos">-</button>
+                        <span class="valor-estatistica" id="time-a-escanteios">0</span>
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-escanteios-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Faltas:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-faltas-menos">-</button>
+                        <span class="valor-estatistica" id="time-a-faltas">0</span>
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-faltas-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Impedimentos:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-impedimentos-menos">-</button>
+                        <span class="valor-estatistica" id="time-a-impedimentos">0</span>
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-impedimentos-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Cartões Amarelos:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-amarelos-menos">-</button>
+                        <span class="valor-estatistica" id="time-a-amarelos">0</span>
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-amarelos-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Cartões Vermelhos:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-vermelhos-menos">-</button>
+                        <span class="valor-estatistica" id="time-a-vermelhos">0</span>
+                        <button class="botao-estatistica botao-estatistica-a" id="time-a-vermelhos-mais">+</button>
+                    </div>
+                </div>
+            </div>
+           
+            <div class="secao-estatisticas estatisticas-time-b">
+                <h3 class="titulo-estatisticas" id="titulo-estatisticas-time-b">Time B Estatísticas</h3>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Finalizações (no gol):</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-finalizacoes-gol-menos">-</button>
+                        <span class="valor-estatistica" id="time-b-finalizacoes-gol">0</span>
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-finalizacoes-gol-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Finalizações (fora):</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-finalizacoes-fora-menos">-</button>
+                        <span class="valor-estatistica" id="time-b-finalizacoes-fora">0</span>
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-finalizacoes-fora-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Escanteios:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-escanteios-menos">-</button>
+                        <span class="valor-estatistica" id="time-b-escanteios">0</span>
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-escanteios-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Faltas:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-faltas-menos">-</button>
+                        <span class="valor-estatistica" id="time-b-faltas">0</span>
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-faltas-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Impedimentos:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-impedimentos-menos">-</button>
+                        <span class="valor-estatistica" id="time-b-impedimentos">0</span>
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-impedimentos-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Cartões Amarelos:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-amarelos-menos">-</button>
+                        <span class="valor-estatistica" id="time-b-amarelos">0</span>
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-amarelos-mais">+</button>
+                    </div>
+                </div>
+               
+                <div class="item-estatistica">
+                    <span class="rotulo-estatistica">Cartões Vermelhos:</span>
+                    <div class="controles-estatistica">
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-vermelhos-menos">-</button>
+                        <span class="valor-estatistica" id="time-b-vermelhos">0</span>
+                        <button class="botao-estatistica botao-estatistica-b" id="time-b-vermelhos-mais">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+        <!-- Escalação e campo tático -->
+        <div class="secao-escalacao">
+            <h3>Escalação e Ações por Jogador</h3>
+            <div class="selecao-time">
+                <button class="botao-selecao-time ativo" id="selecionar-time-a">Time A</button>
+                <button class="botao-selecao-time" id="selecionar-time-b">Time B</button>
+                <button class="botao-selecao-time" id="mostrar-mapa">Mapa de Finalizações</button>
+            </div>
+           
+            <div class="campo-container" id="campo-container">
+                <div class="campo-escalacao" id="campo-escalacao">
+                    <div class="linha-meio"></div>
+                    <div class="circulo-centro"></div>
+                    <div class="area-time area-time-a"></div>
+                    <div class="area-time area-time-b"></div>
+                    <!-- Jogadores serão adicionados dinamicamente -->
+                </div>
+               
+                <div class="legenda-pontuacao">
+                    <h4>Pontuação por Ação</h4>
+                    <table class="tabela-pontuacao">
+                        <thead>
+                            <tr>
+                                <th>Ação</th>
+                                <th>Pontos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Passe Certo</td>
+                                <td class="pontos-positivos">+0.5</td>
+                            </tr>
+                            <tr>
+                                <td>Passe Errado</td>
+                                <td class="pontos-negativos">-0.3</td>
+                            </tr>
+                            <tr>
+                                <td>Finalização (Gol)</td>
+                                <td class="pontos-positivos">+1.0</td>
+                            </tr>
+                            <tr>
+                                <td>Finalização (Fora)</td>
+                                <td class="pontos-negativos">-0.2</td>
+                            </tr>
+                            <tr>
+                                <td>Desarme</td>
+                                <td class="pontos-positivos">+0.7</td>
+                            </tr>
+                            <tr>
+                                <td>Desarmado</td>
+                                <td class="pontos-negativos">-0.4</td>
+                            </tr>
+                            <tr>
+                                <td>Falta Cometida</td>
+                                <td class="pontos-negativos">-0.5</td>
+                            </tr>
+                            <tr>
+                                <td>Falta Sofrida</td>
+                                <td class="pontos-positivos">+0.3</td>
+                            </tr>
+                            <tr>
+                                <td>Defesa Fácil (Goleiro)</td>
+                                <td class="pontos-positivos">+0.3</td>
+                            </tr>
+                            <tr>
+                                <td>Defesa Difícil (Goleiro)</td>
+                                <td class="pontos-positivos">+0.7</td>
+                            </tr>
+                            <tr>
+                                <td>Saída Errada (Goleiro)</td>
+                                <td class="pontos-negativos">-0.8</td>
+                            </tr>
+                            <tr>
+                                <td>Gol Sofrido (Goleiro)</td>
+                                <td class="pontos-negativos">-1.0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+       
+        <!-- Mapa de finalizações -->
+        <div class="secao-mapa-finalizacoes" id="secao-mapa-finalizacoes">
+            <h3>Mapa de Finalizações</h3>
+            <div class="controles-mapa">
+                <button class="botao-mapa" id="mapa-1-tempo">1º Tempo</button>
+                <button class="botao-mapa" id="mapa-2-tempo">2º Tempo</button>
+                <button class="botao-mapa" id="voltar-campo">Voltar para Campo</button>
+            </div>
+           
+            <div class="mapa-campo" id="mapa-campo">
+                <!-- Zonas de ataque serão adicionadas dinamicamente -->
+            </div>
+        </div>
+       
+        <!-- Modal de ações do jogador -->
+        <div class="modal" id="modal-jogador">
+            <div class="conteudo-modal">
+                <div class="cabecalho-modal">
+                    <h3 class="titulo-modal" id="titulo-modal-jogador">Ações do Jogador</h3>
+                    <button class="botao-fechar" id="fechar-modal-jogador">&times;</button>
+                </div>
+               
+                <div class="info-jogador" id="info-jogador">
+                    <p><strong>Número:</strong> <span id="numero-jogador">1</span></p>
+                    <p><strong>Nome:</strong> <input type="text" id="nome-jogador-input" value="Jogador" style="width: 100%; padding: 5px;"></p>
+                    <p><strong>Time:</strong> <span id="time-jogador">Time A</span></p>
+                    <p><strong>Posição:</strong> <span id="posicao-jogador">Atacante</span></p>
+                </div>
+               
+                <div class="acoes-jogador" id="acoes-jogador">
+                    <!-- Ações serão adicionadas dinamicamente -->
+                </div>
+               
+                <div class="estatisticas-jogador" id="estatisticas-jogador">
+                    <h4>Estatísticas</h4>
+                    <div class="item-estatistica-jogador">
+                        <span>Passes certos:</span>
+                        <span id="passes-certos-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Passes errados:</span>
+                        <span id="passes-errados-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Precisão de passes:</span>
+                        <span id="precisao-passes-jogador">0%</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Finalizações (gol):</span>
+                        <span id="finalizacoes-gol-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Finalizações (fora):</span>
+                        <span id="finalizacoes-fora-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Desarmes:</span>
+                        <span id="desarmes-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Desarmado:</span>
+                        <span id="desarmado-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Faltas cometidas:</span>
+                        <span id="faltas-cometidas-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Faltas sofridas:</span>
+                        <span id="faltas-sofridas-jogador">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Nota atual:</span>
+                        <span class="nota-jogador" id="nota-jogador">6.0</span>
+                    </div>
+                </div>
+               
+                <!-- Seção específica para goleiros -->
+                <div class="estatisticas-goleiro" id="estatisticas-goleiro">
+                    <h4>Estatísticas de Goleiro</h4>
+                    <div class="item-estatistica-jogador">
+                        <span>Defesas fáceis:</span>
+                        <span id="defesas-faceis-goleiro">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Defesas difíceis:</span>
+                        <span id="defesas-dificeis-goleiro">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Saídas erradas:</span>
+                        <span id="saidas-erradas-goleiro">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Gols sofridos:</span>
+                        <span id="gols-sofridos-goleiro">0</span>
+                    </div>
+                    <div class="item-estatistica-jogador">
+                        <span>Defesas totais:</span>
+                        <span id="defesas-totais-goleiro">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+       
+        <!-- Anotações -->
+        <div class="secao-anotacoes">
+            <div class="titulo-anotacoes">Anotações do Jogo</div>
+            <textarea class="input-anotacoes" id="anotacoes-jogo" placeholder="Registre observações, lances importantes, estratégias..."></textarea>
+        </div>
+       
+        <!-- Ações -->
+        <div class="secao-acoes">
+            <button class="botao-relatorio" id="gerar-relatorio">Gerar Relatório</button>
+            <button class="botao-relatorio secundario" id="limpar-dados">Limpar Dados</button>
+        </div>
+    </div>
+   
+    <!-- Modal de relatório -->
+    <div class="modal-relatorio" id="modal-relatorio">
+        <div class="conteudo-relatorio">
+            <div class="cabecalho-modal">
+                <h2 class="titulo-modal">Relatório Completo da Partida</h2>
+                <button class="botao-fechar" id="fechar-modal-relatorio">&times;</button>
+            </div>
+           
+            <div class="info-partida">
+                <p><strong>Partida:</strong> <span id="relatorio-partida">Time A vs Time B</span></p>
+                <p><strong>Tempo total:</strong> <span id="relatorio-tempo-total">00:00</span></p>
+                <p><strong>Tempo de posse válido:</strong> <span id="relatorio-tempo-valido">00:00</span></p>
+                <p><strong>Placar final:</strong> <span id="relatorio-placar-final">0 x 0</span></p>
+            </div>
+           
+            <div class="abas-container">
+                <div class="abas-botoes">
+                    <button class="aba-botao ativo" data-aba="estatisticas">Estatísticas</button>
+                    <button class="aba-botao" data-aba="jogadores">Jogadores</button>
+                    <button class="aba-botao" data-aba="finalizacoes">Finalizações</button>
+                </div>
+               
+                <div class="aba-conteudo ativo" id="aba-estatisticas">
+                    <div class="secao-relatorio-time">
+                        <div class="cabecalho-relatorio-time cabecalho-time-a">
+                            <h3 id="relatorio-nome-time-a">Time A</h3>
+                        </div>
+                       
+                        <div class="estatisticas-relatorio">
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Posse de bola</div>
+                                <div id="relatorio-posse-time-a">0% (00:00)</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Finalizações (no gol)</div>
+                                <div id="relatorio-finalizacoes-gol-time-a">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Finalizações (fora)</div>
+                                <div id="relatorio-finalizacoes-fora-time-a">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Escanteios</div>
+                                <div id="relatorio-escanteios-time-a">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Faltas</div>
+                                <div id="relatorio-faltas-time-a">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Impedimentos</div>
+                                <div id="relatorio-impedimentos-time-a">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Cartões Amarelos</div>
+                                <div id="relatorio-amarelos-time-a">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Cartões Vermelhos</div>
+                                <div id="relatorio-vermelhos-time-a">0</div>
+                            </div>
+                        </div>
+                    </div>
+                   
+                    <div class="secao-relatorio-time">
+                        <div class="cabecalho-relatorio-time cabecalho-time-b">
+                            <h3 id="relatorio-nome-time-b">Time B</h3>
+                        </div>
+                       
+                        <div class="estatisticas-relatorio">
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Posse de bola</div>
+                                <div id="relatorio-posse-time-b">0% (00:00)</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Finalizações (no gol)</div>
+                                <div id="relatorio-finalizacoes-gol-time-b">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Finalizações (fora)</div>
+                                <div id="relatorio-finalizacoes-fora-time-b">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Escanteios</div>
+                                <div id="relatorio-escanteios-time-b">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Faltas</div>
+                                <div id="relatorio-faltas-time-b">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Impedimentos</div>
+                                <div id="relatorio-impedimentos-time-b">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Cartões Amarelos</div>
+                                <div id="relatorio-amarelos-time-b">0</div>
+                            </div>
+                           
+                            <div class="item-relatorio">
+                                <div class="rotulo-relatorio">Cartões Vermelhos</div>
+                                <div id="relatorio-vermelhos-time-b">0</div>
+                            </div>
+                        </div>
+                    </div>
+                   
+                    <div class="anotacoes-relatorio">
+                        <div class="titulo-anotacoes-relatorio">Anotações do Jogo</div>
+                        <div id="relatorio-anotacoes"></div>
+                    </div>
+                </div>
+               
+                <div class="aba-conteudo" id="aba-jogadores">
+                    <div class="secao-relatorio-time">
+                        <div class="cabecalho-relatorio-time cabecalho-time-a">
+                            <h3 id="relatorio-jogadores-time-a">Time A - Jogadores</h3>
+                        </div>
+                       
+                        <div class="jogadores-relatorio" id="jogadores-relatorio-time-a">
+                            <!-- Jogadores serão adicionados dinamicamente -->
+                        </div>
+                    </div>
+                   
+                    <div class="secao-relatorio-time">
+                        <div class="cabecalho-relatorio-time cabecalho-time-b">
+                            <h3 id="relatorio-jogadores-time-b">Time B - Jogadores</h3>
+                        </div>
+                       
+                        <div class="jogadores-relatorio" id="jogadores-relatorio-time-b">
+                            <!-- Jogadores serão adicionados dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+               
+                <div class="aba-conteudo" id="aba-finalizacoes">
+                    <div class="secao-relatorio-time">
+                        <div class="cabecalho-relatorio-time cabecalho-time-a">
+                            <h3>Time A - Mapa de Finalizações</h3>
+                        </div>
+                       
+                        <div style="text-align: center; margin: 20px 0;">
+                            <img id="mapa-finalizacoes-time-a" style="max-width: 100%; height: auto; border: 1px solid #ddd;" src="">
+                        </div>
+                    </div>
+                   
+                    <div class="secao-relatorio-time">
+                        <div class="cabecalho-relatorio-time cabecalho-time-b">
+                            <h3>Time B - Mapa de Finalizações</h3>
+                        </div>
+                       
+                        <div style="text-align: center; margin: 20px 0;">
+                            <img id="mapa-finalizacoes-time-b" style="max-width: 100%; height: auto; border: 1px solid #ddd;" src="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+           
+            <div class="botoes-relatorio">
+                <button class="botao-tempo botao-iniciar botao-imprimir" id="imprimir-relatorio">Imprimir Relatório</button>
+                <button class="botao-tempo botao-iniciar botao-exportar" id="exportar-pdf">Exportar PDF</button>
+                <button class="botao-tempo botao-iniciar botao-exportar" id="exportar-excel">Exportar Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // Variáveis globais e inicialização
+        // =============================================
+       
+        // Estados do jogo
+        let jogoRodando = false;
+        let intervaloJogo;
+        let segundosJogo = 0;
+       
+        // Posse de bola
+        let posseAtual = null; // 'time-a', 'time-b' ou 'disputa'
+        let posseTimeA = 0;
+        let posseTimeB = 0;
+        let posseDisputa = 0;
+        let intervaloPosse;
+       
+        // Placar
+        let placarTimeA = 0;
+        let placarTimeB = 0;
+       
+        // Estatísticas gerais
+        let estatisticas = {
+            'time-a': {
+                finalizacoesGol: 0,
+                finalizacoesFora: 0,
+                escanteios: 0,
+                faltas: 0,
+                impedimentos: 0,
+                amarelos: 0,
+                vermelhos: 0
+            },
+            'time-b': {
+                finalizacoesGol: 0,
+                finalizacoesFora: 0,
+                escanteios: 0,
+                faltas: 0,
+                impedimentos: 0,
+                amarelos: 0,
+                vermelhos: 0
+            }
+        };
+       
+        // Jogadores
+        let jogadores = {
+            'time-a': {},
+            'time-b': {}
+        };
+       
+        // Finalizações por zona
+        let finalizacoes = {
+            'time-a': {
+                '1-tempo': [],
+                '2-tempo': []
+            },
+            'time-b': {
+                '1-tempo': [],
+                '2-tempo': []
+            }
+        };
+       
+        // Inicializar jogadores
+        function inicializarJogadores() {
+            // Time A - Formação 4-3-3
+            const formacaoTimeA = [
+                { numero: 1, nome: "Goleiro", posicao: "Goleiro", x: 5, y: 50, isGoleiro: true },
+                { numero: 2, nome: "Lateral D", posicao: "Defesa", x: 25, y: 20 },
+                { numero: 3, nome: "Zagueiro D", posicao: "Defesa", x: 25, y: 40 },
+                { numero: 4, nome: "Zagueiro E", posicao: "Defesa", x: 25, y: 60 },
+                { numero: 6, nome: "Lateral E", posicao: "Defesa", x: 25, y: 80 },
+                { numero: 5, nome: "Volante", posicao: "Meio", x: 45, y: 50 },
+                { numero: 8, nome: "Meia D", posicao: "Meio", x: 60, y: 35 },
+                { numero: 10, nome: "Meia E", posicao: "Meio", x: 60, y: 65 },
+                { numero: 7, nome: "Atacante D", posicao: "Ataque", x: 80, y: 30 },
+                { numero: 9, nome: "Centroavante", posicao: "Ataque", x: 85, y: 50 },
+                { numero: 11, nome: "Atacante E", posicao: "Ataque", x: 80, y: 70 }
+            ];
+           
+            // Time B - Formação 4-4-2
+            const formacaoTimeB = [
+                { numero: 1, nome: "Goleiro", posicao: "Goleiro", x: 95, y: 50, isGoleiro: true },
+                { numero: 2, nome: "Lateral D", posicao: "Defesa", x: 75, y: 20 },
+                { numero: 3, nome: "Zagueiro D", posicao: "Defesa", x: 75, y: 40 },
+                { numero: 4, nome: "Zagueiro E", posicao: "Defesa", x: 75, y: 60 },
+                { numero: 6, nome: "Lateral E", posicao: "Defesa", x: 75, y: 80 },
+                { numero: 5, nome: "Volante D", posicao: "Meio", x: 60, y: 30 },
+                { numero: 7, nome: "Volante E", posicao: "Meio", x: 60, y: 70 },
+                { numero: 8, nome: "Meia D", posicao: "Meio", x: 50, y: 40 },
+                { numero: 10, nome: "Meia E", posicao: "Meio", x: 50, y: 60 },
+                { numero: 9, nome: "Atacante D", posicao: "Ataque", x: 30, y: 40 },
+                { numero: 11, nome: "Atacante E", posicao: "Ataque", x: 30, y: 60 }
+            ];
+           
+            // Inicializar jogadores do Time A
+            formacaoTimeA.forEach(jogador => {
+                jogadores['time-a'][jogador.numero] = {
+                    ...jogador,
+                    passesCertos: 0,
+                    passesErrados: 0,
+                    finalizacoesGol: 0,
+                    finalizacoesFora: 0,
+                    desarmes: 0,
+                    desarmesErrados: 0,
+                    faltasCometidas: 0,
+                    faltasRecebidas: 0,
+                    defesasFaceis: 0,
+                    defesasDificeis: 0,
+                    saidasErradas: 0,
+                    golsSofridos: 0,
+                    nota: 6.0 // Nota inicial
+                };
+            });
+           
+            // Inicializar jogadores do Time B
+            formacaoTimeB.forEach(jogador => {
+                jogadores['time-b'][jogador.numero] = {
+                    ...jogador,
+                    passesCertos: 0,
+                    passesErrados: 0,
+                    finalizacoesGol: 0,
+                    finalizacoesFora: 0,
+                    desarmes: 0,
+                    desarmesErrados: 0,
+                    faltasCometidas: 0,
+                    faltasRecebidas: 0,
+                    defesasFaceis: 0,
+                    defesasDificeis: 0,
+                    saidasErradas: 0,
+                    golsSofridos: 0,
+                    nota: 6.0 // Nota inicial
+                };
+            });
+        }
+       
+        // Inicializar zonas de ataque no mapa
+        function inicializarZonasAtaque() {
+            const mapaCampo = document.getElementById('mapa-campo');
+            mapaCampo.innerHTML = '';
+           
+            // Criar 18 zonas (9 para cada time)
+            for (let time = 0; time < 2; time++) {
+                for (let linha = 0; linha < 3; linha++) {
+                    for (let coluna = 0; coluna < 3; coluna++) {
+                        const zona = document.createElement('div');
+                        zona.className = 'zona-ataque';
+                       
+                        // Posicionar as zonas do time A (esquerda)
+                        if (time === 0) {
+                            zona.style.left = `${5 + coluna * 30}%`;
+                            zona.style.width = '25%';
+                        }
+                        // Posicionar as zonas do time B (direita)
+                        else {
+                            zona.style.left = `${50 + coluna * 15}%`;
+                            zona.style.width = '15%';
+                        }
+                       
+                        // Posicionar verticalmente
+                        zona.style.top = `${10 + linha * 25}%`;
+                        zona.style.height = '20%';
+                       
+                        // Identificar a zona
+                        const zonaId = `${time === 0 ? 'A' : 'B'}${linha * 3 + coluna + 1}`;
+                        zona.textContent = zonaId;
+                        zona.dataset.zona = zonaId;
+                       
+                        // Adicionar evento de clique para registrar finalização
+                        zona.addEventListener('click', function() {
+                            registrarFinalizacaoZona(zonaId);
+                        });
+                       
+                        mapaCampo.appendChild(zona);
+                    }
+                }
+            }
+        }
+       
+        // Registrar finalização em uma zona específica
+        function registrarFinalizacaoZona(zonaId) {
+            if (!jogadorSelecionado) return;
+           
+            const time = jogadorSelecionado.time;
+            const tempoAtual = segundosJogo < 2700 ? '1-tempo' : '2-tempo'; // Considerando 45 minutos por tempo
+           
+            // Adicionar a finalização ao registro
+            finalizacoes[time][tempoAtual].push({
+                zona: zonaId,
+                jogador: jogadorSelecionado.numero,
+                tempo: formatarTempo(segundosJogo)
+            });
+           
+            // Perguntar se foi gol ou finalização fora
+            const tipoFinalizacao = confirm(`Finalização na zona ${zonaId} - Foi gol?`);
+           
+            // Registrar a ação do jogador
+            registrarAcaoJogador(tipoFinalizacao ? 'finalizacao-gol' : 'finalizacao-fora');
+           
+            // Adicionar marcador no mapa
+            adicionarMarcadorFinalizacao(zonaId, time, tipoFinalizacao);
+        }
+       
+        // Adicionar marcador visual no mapa de finalizações
+        function adicionarMarcadorFinalizacao(zonaId, time, gol) {
+            const zona = document.querySelector(`.zona-ataque[data-zona="${zonaId}"]`);
+            if (!zona) return;
+           
+            const marcador = document.createElement('div');
+            marcador.className = `marcador-finalizacao marcador-${time}`;
+           
+            // Posicionar aleatoriamente dentro da zona
+            const zonaRect = zona.getBoundingClientRect();
+            const left = Math.random() * (zonaRect.width - 12) + zonaRect.left;
+            const top = Math.random() * (zonaRect.height - 12) + zonaRect.top;
+           
+            marcador.style.left = `${left}px`;
+            marcador.style.top = `${top}px`;
+           
+            // Estilo diferente para gols
+            if (gol) {
+                marcador.style.border = '2px solid gold';
+                marcador.style.boxShadow = '0 0 5px gold';
+            }
+           
+            document.getElementById('mapa-campo').appendChild(marcador);
+        }
+       
+        // Elementos do DOM
+        const tempoJogo = document.getElementById('tempo');
+        const botaoIniciar = document.getElementById('botao-iniciar');
+        const botaoPausar = document.getElementById('botao-pausar');
+        const botaoZerar = document.getElementById('botao-zerar');
+       
+        // Posse de bola
+        const botaoPosseTimeA = document.getElementById('posse-time-a');
+        const botaoPosseTimeB = document.getElementById('posse-time-b');
+        const botaoPosseDisputa = document.getElementById('posse-disputa');
+        const tempoPosseTimeA = document.getElementById('tempo-posse-a');
+        const tempoPosseTimeB = document.getElementById('tempo-posse-b');
+        const tempoPosseDisputa = document.getElementById('tempo-disputa');
+        const porcentagemPosseTimeA = document.getElementById('porcentagem-posse-a');
+        const porcentagemPosseTimeB = document.getElementById('porcentagem-posse-b');
+        const tempoValido = document.getElementById('tempo-valido');
+       
+        // Placar
+        const placarTimeAElement = document.getElementById('placar-time-a');
+        const placarTimeBElement = document.getElementById('placar-time-b');
+       
+        // Nomes dos times
+        const inputNomeTimeA = document.getElementById('nome-time-a');
+        const inputNomeTimeB = document.getElementById('nome-time-b');
+        const exibirNomeTimeA = document.getElementById('nome-time-a-exibir');
+        const exibirNomeTimeB = document.getElementById('nome-time-b-exibir');
+        const tituloEstatisticasTimeA = document.getElementById('titulo-estatisticas-time-a');
+        const tituloEstatisticasTimeB = document.getElementById('titulo-estatisticas-time-b');
+       
+        // Escalação
+        const campoEscalacao = document.getElementById('campo-escalacao');
+        const campoContainer = document.getElementById('campo-container');
+        const secaoMapaFinalizacoes = document.getElementById('secao-mapa-finalizacoes');
+        const botaoSelecionarTimeA = document.getElementById('selecionar-time-a');
+        const botaoSelecionarTimeB = document.getElementById('selecionar-time-b');
+        const botaoMostrarMapa = document.getElementById('mostrar-mapa');
+        const botaoVoltarCampo = document.getElementById('voltar-campo');
+        const botaoMapa1Tempo = document.getElementById('mapa-1-tempo');
+        const botaoMapa2Tempo = document.getElementById('mapa-2-tempo');
+       
+        // Modal de jogador
+        const modalJogador = document.getElementById('modal-jogador');
+        const botaoFecharModalJogador = document.getElementById('fechar-modal-jogador');
+        const tituloModalJogador = document.getElementById('titulo-modal-jogador');
+        const numeroJogadorModal = document.getElementById('numero-jogador');
+        const nomeJogadorInput = document.getElementById('nome-jogador-input');
+        const timeJogadorModal = document.getElementById('time-jogador');
+        const posicaoJogadorModal = document.getElementById('posicao-jogador');
+        const acoesJogadorContainer = document.getElementById('acoes-jogador');
+        const estatisticasGoleiro = document.getElementById('estatisticas-goleiro');
+       
+        // Anotações
+        const anotacoesJogo = document.getElementById('anotacoes-jogo');
+       
+        // Relatório
+        const botaoGerarRelatorio = document.getElementById('gerar-relatorio');
+        const botaoLimparDados = document.getElementById('limpar-dados');
+        const modalRelatorio = document.getElementById('modal-relatorio');
+        const botaoFecharModalRelatorio = document.getElementById('fechar-modal-relatorio');
+        const botaoImprimirRelatorio = document.getElementById('imprimir-relatorio');
+        const botaoExportarPDF = document.getElementById('exportar-pdf');
+        const botaoExportarExcel = document.getElementById('exportar-excel');
+       
+        // Abas do relatório
+        const abasBotoes = document.querySelectorAll('.aba-botao');
+        const abasConteudo = document.querySelectorAll('.aba-conteudo');
+       
+        // Jogador atualmente selecionado
+        let jogadorSelecionado = null;
+        let timeSelecionado = 'time-a';
+       
+        // =============================================
+        // Funções auxiliares
+        // =============================================
+       
+        function formatarTempo(segundos) {
+            const minutos = Math.floor(segundos / 60);
+            const segundosRestantes = segundos % 60;
+            return `${minutos.toString().padStart(2, '0')}:${segundosRestantes.toString().padStart(2, '0')}`;
+        }
+       
+        function calcularPorcentagem(valor, total) {
+            if (total === 0) return 0;
+            return Math.round((valor / total) * 100);
+        }
+       
+        function atualizarTempoJogo() {
+            segundosJogo = posseTimeA + posseTimeB + posseDisputa;
+            tempoJogo.textContent = formatarTempo(segundosJogo);
+        }
+       
+        function atualizarPorcentagemPosse() {
+            const tempoValidoTotal = posseTimeA + posseTimeB;
+            const porcentagemA = calcularPorcentagem(posseTimeA, tempoValidoTotal);
+            const porcentagemB = calcularPorcentagem(posseTimeB, tempoValidoTotal);
+           
+            porcentagemPosseTimeA.textContent = `${porcentagemA}%`;
+            porcentagemPosseTimeB.textContent = `${porcentagemB}%`;
+            tempoValido.textContent = formatarTempo(tempoValidoTotal);
+        }
+       
+        // =============================================
+        // Controle do jogo e posse de bola
+        // =============================================
+       
+        function iniciarJogo() {
+            if (!jogoRodando) {
+                jogoRodando = true;
+                intervaloJogo = setInterval(() => {
+                    segundosJogo++;
+                    tempoJogo.textContent = formatarTempo(segundosJogo);
+                }, 1000);
+            }
+        }
+       
+        function pausarJogo() {
+            clearInterval(intervaloJogo);
+            jogoRodando = false;
+            pararPosse();
+        }
+       
+        function zerarJogo() {
+            clearInterval(intervaloJogo);
+            jogoRodando = false;
+            segundosJogo = 0;
+            posseTimeA = 0;
+            posseTimeB = 0;
+            posseDisputa = 0;
+            posseAtual = null;
+           
+            tempoJogo.textContent = '00:00';
+            tempoPosseTimeA.textContent = '00:00';
+            tempoPosseTimeB.textContent = '00:00';
+            tempoPosseDisputa.textContent = '00:00';
+            porcentagemPosseTimeA.textContent = '0%';
+            porcentagemPosseTimeB.textContent = '0%';
+            tempoValido.textContent = '00:00';
+           
+            pararPosse();
+        }
+       
+        function iniciarPosse(time) {
+            if (posseAtual === time || !jogoRodando) return;
+           
+            pararPosse();
+            posseAtual = time;
+           
+            intervaloPosse = setInterval(() => {
+                if (time === 'time-a') {
+                    posseTimeA++;
+                    tempoPosseTimeA.textContent = formatarTempo(posseTimeA);
+                } else if (time === 'time-b') {
+                    posseTimeB++;
+                    tempoPosseTimeB.textContent = formatarTempo(posseTimeB);
+                } else {
+                    posseDisputa++;
+                    tempoPosseDisputa.textContent = formatarTempo(posseDisputa);
+                }
+               
+                atualizarPorcentagemPosse();
+            }, 1000);
+        }
+       
+        function pararPosse() {
+            if (intervaloPosse) {
+                clearInterval(intervaloPosse);
+                intervaloPosse = null;
+                posseAtual = null;
+            }
+        }
+       
+        // =============================================
+        // Controle de placar
+        // =============================================
+       
+        function atualizarPlacar() {
+            placarTimeAElement.textContent = placarTimeA;
+            placarTimeBElement.textContent = placarTimeB;
+        }
+       
+        // =============================================
+        // Nomes dos times
+        // =============================================
+       
+        function atualizarNomesTimes() {
+            const nomeTimeA = inputNomeTimeA.value || 'Time A';
+            const nomeTimeB = inputNomeTimeB.value || 'Time B';
+           
+            exibirNomeTimeA.textContent = nomeTimeA;
+            exibirNomeTimeB.textContent = nomeTimeB;
+            tituloEstatisticasTimeA.textContent = `${nomeTimeA} Estatísticas`;
+            tituloEstatisticasTimeB.textContent = `${nomeTimeB} Estatísticas`;
+           
+            // Atualizar jogadores do Time A
+            for (const numero in jogadores['time-a']) {
+                if (jogadores['time-a'][numero].nome.startsWith("Time A")) {
+                    jogadores['time-a'][numero].nome = `${nomeTimeA} ${numero}`;
+                }
+            }
+           
+            // Atualizar jogadores do Time B
+            for (const numero in jogadores['time-b']) {
+                if (jogadores['time-b'][numero].nome.startsWith("Time B")) {
+                    jogadores['time-b'][numero].nome = `${nomeTimeB} ${numero}`;
+                }
+            }
+           
+            // Redesenhar o campo se necessário
+            desenharCampoEscalacao();
+        }
+       
+        // =============================================
+        // Escalação e campo tático
+        // =============================================
+       
+        function desenharCampoEscalacao() {
+            campoEscalacao.innerHTML = `
+                <div class="linha-meio"></div>
+                <div class="circulo-centro"></div>
+                <div class="area-time area-time-a"></div>
+                <div class="area-time area-time-b"></div>
+            `;
+           
+            const time = timeSelecionado;
+            const jogadoresTime = jogadores[time];
+           
+            for (const numero in jogadoresTime) {
+                const jogador = jogadoresTime[numero];
+                const jogadorElement = document.createElement('div');
+                jogadorElement.className = `jogador-campo jogador-${time}`;
+                jogadorElement.textContent = numero;
+                jogadorElement.style.left = `${jogador.x}%`;
+                jogadorElement.style.top = `${jogador.y}%`;
+               
+                jogadorElement.addEventListener('click', () => {
+                    abrirModalJogador(time, numero);
+                });
+               
+                campoEscalacao.appendChild(jogadorElement);
+            }
+        }
+       
+        function abrirModalJogador(time, numero) {
+            jogadorSelecionado = { time, numero };
+            const jogador = jogadores[time][numero];
+           
+            // Atualizar informações do jogador no modal
+            tituloModalJogador.textContent = `Jogador ${numero}`;
+            numeroJogadorModal.textContent = numero;
+            nomeJogadorInput.value = jogador.nome;
+            timeJogadorModal.textContent = time === 'time-a' ? inputNomeTimeA.value || 'Time A' : inputNomeTimeB.value || 'Time B';
+            posicaoJogadorModal.textContent = jogador.posicao;
+           
+            // Atualizar estatísticas no modal
+            document.getElementById('passes-certos-jogador').textContent = jogador.passesCertos;
+            document.getElementById('passes-errados-jogador').textContent = jogador.passesErrados;
+           
+            const precisaoPasses = jogador.passesCertos + jogador.passesErrados > 0 ?
+                calcularPorcentagem(jogador.passesCertos, jogador.passesCertos + jogador.passesErrados) : 0;
+            document.getElementById('precisao-passes-jogador').textContent = `${precisaoPasses}%`;
+           
+            document.getElementById('finalizacoes-gol-jogador').textContent = jogador.finalizacoesGol;
+            document.getElementById('finalizacoes-fora-jogador').textContent = jogador.finalizacoesFora;
+            document.getElementById('desarmes-jogador').textContent = jogador.desarmes;
+            document.getElementById('desarmado-jogador').textContent = jogador.desarmesErrados;
+            document.getElementById('faltas-cometidas-jogador').textContent = jogador.faltasCometidas;
+            document.getElementById('faltas-sofridas-jogador').textContent = jogador.faltasRecebidas;
+            document.getElementById('nota-jogador').textContent = jogador.nota.toFixed(1);
+           
+            // Mostrar/ocultar estatísticas de goleiro
+            if (jogador.isGoleiro) {
+                estatisticasGoleiro.style.display = 'block';
+               
+                document.getElementById('defesas-faceis-goleiro').textContent = jogador.defesasFaceis;
+                document.getElementById('defesas-dificeis-goleiro').textContent = jogador.defesasDificeis;
+                document.getElementById('saidas-erradas-goleiro').textContent = jogador.saidasErradas;
+                document.getElementById('gols-sofridos-goleiro').textContent = jogador.golsSofridos;
+                document.getElementById('defesas-totais-goleiro').textContent = jogador.defesasFaceis + jogador.defesasDificeis;
+            } else {
+                estatisticasGoleiro.style.display = 'none';
+            }
+           
+            // Configurar ações específicas para o jogador
+            acoesJogadorContainer.innerHTML = '';
+           
+            if (jogador.isGoleiro) {
+                // Ações específicas para goleiros
+                const acoesGoleiro = [
+                    { nome: "Defesa Fácil", acao: "defesa-facil", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Defesa Difícil", acao: "defesa-dificil", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Saída Errada", acao: "saida-errada", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Gol Sofrido", acao: "gol-sofrido", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Passe Certo", acao: "passe-certo", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Passe Errado", acao: "passe-errado", cor: time === 'time-a' ? 'time-a' : 'time-b' }
+                ];
+               
+                acoesGoleiro.forEach(acao => {
+                    const botao = document.createElement('button');
+                    botao.className = `botao-acao botao-acao-${acao.cor}`;
+                    botao.textContent = acao.nome;
+                    botao.addEventListener('click', () => registrarAcaoJogador(acao.acao));
+                    acoesJogadorContainer.appendChild(botao);
+                });
+            } else {
+                // Ações para outros jogadores
+                const acoesJogador = [
+                    { nome: "Passe Certo", acao: "passe-certo", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Passe Errado", acao: "passe-errado", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Finalização (Gol)", acao: "finalizacao-gol", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Finalização (Fora)", acao: "finalizacao-fora", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Desarme", acao: "desarme", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Desarmado", acao: "desarme-errado", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Falta Cometida", acao: "falta-cometida", cor: time === 'time-a' ? 'time-a' : 'time-b' },
+                    { nome: "Falta Sofrida", acao: "falta-recebida", cor: time === 'time-a' ? 'time-a' : 'time-b' }
+                ];
+               
+                acoesJogador.forEach(acao => {
+                    const botao = document.createElement('button');
+                    botao.className = `botao-acao botao-acao-${acao.cor}`;
+                    botao.textContent = acao.nome;
+                    botao.addEventListener('click', () => registrarAcaoJogador(acao.acao));
+                    acoesJogadorContainer.appendChild(botao);
+                });
+            }
+           
+            modalJogador.style.display = 'flex';
+        }
+       
+        // =============================================
+        // Registro de ações do jogador
+        // =============================================
+       
+        function registrarAcaoJogador(acao) {
+            if (!jogadorSelecionado) return;
+           
+            const { time, numero } = jogadorSelecionado;
+            const jogador = jogadores[time][numero];
+           
+            // Atualizar nome do jogador se foi editado
+            jogador.nome = nomeJogadorInput.value || `Jogador ${numero}`;
+           
+            // Sistema de pontuação para cálculo da nota
+            const pontos = {
+                'passe-certo': 0.5,
+                'passe-errado': -0.3,
+                'finalizacao-gol': 1.0,
+                'finalizacao-fora': -0.2,
+                'desarme': 0.7,
+                'desarme-errado': -0.4,
+                'falta-cometida': -0.5,
+                'falta-recebida': 0.3,
+                'defesa-facil': 0.3,
+                'defesa-dificil': 0.7,
+                'saida-errada': -0.8,
+                'gol-sofrido': -1.0
+            };
+           
+            // Registrar ação e atualizar estatísticas
+            switch (acao) {
+                case 'passe-certo':
+                    jogador.passesCertos++;
+                    break;
+                case 'passe-errado':
+                    jogador.passesErrados++;
+                    break;
+                case 'finalizacao-gol':
+                    jogador.finalizacoesGol++;
+                    estatisticas[time].finalizacoesGol++;
+                    break;
+                case 'finalizacao-fora':
+                    jogador.finalizacoesFora++;
+                    estatisticas[time].finalizacoesFora++;
+                    break;
+                case 'desarme':
+                    jogador.desarmes++;
+                    break;
+                case 'desarme-errado':
+                    jogador.desarmesErrados++;
+                    break;
+                case 'falta-cometida':
+                    jogador.faltasCometidas++;
+                    estatisticas[time].faltas++;
+                    break;
+                case 'falta-recebida':
+                    jogador.faltasRecebidas++;
+                    break;
+                case 'defesa-facil':
+                    jogador.defesasFaceis++;
+                    break;
+                case 'defesa-dificil':
+                    jogador.defesasDificeis++;
+                    break;
+                case 'saida-errada':
+                    jogador.saidasErradas++;
+                    break;
+                case 'gol-sofrido':
+                    jogador.golsSofridos++;
+                    break;
+            }
+           
+            // Atualizar nota do jogador
+            jogador.nota += pontos[acao] || 0;
+            jogador.nota = Math.max(0, Math.min(10, jogador.nota)); // Manter entre 0 e 10
+           
+            // Atualizar modal com novos dados
+            abrirModalJogador(time, numero);
+        }
+       
+        // =============================================
+        // Estatísticas gerais
+        // =============================================
+       
+        function atualizarEstatistica(time, estatistica, valor) {
+            const timeKey = time === 'a' ? 'time-a' : 'time-b';
+            estatisticas[timeKey][estatistica] = Math.max(0, valor);
+            document.getElementById(`time-${time}-${estatistica}`).textContent = estatisticas[timeKey][estatistica];
+        }
+       
+        // =============================================
+        // Relatório
+        // =============================================
+       
+        function gerarRelatorio() {
+            // Atualizar informações básicas
+            document.getElementById('relatorio-partida').textContent =
+                `${inputNomeTimeA.value || 'Time A'} vs ${inputNomeTimeB.value || 'Time B'}`;
+            document.getElementById('relatorio-tempo-total').textContent = formatarTempo(segundosJogo);
+            document.getElementById('relatorio-tempo-valido').textContent = formatarTempo(posseTimeA + posseTimeB);
+            document.getElementById('relatorio-placar-final').textContent = `${placarTimeA} x ${placarTimeB}`;
+           
+            // Atualizar estatísticas do Time A
+            document.getElementById('relatorio-nome-time-a').textContent = inputNomeTimeA.value || 'Time A';
+           
+            const porcentagemPosseA = calcularPorcentagem(posseTimeA, posseTimeA + posseTimeB);
+            document.getElementById('relatorio-posse-time-a').textContent =
+                `${porcentagemPosseA}% (${formatarTempo(posseTimeA)})`;
+           
+            document.getElementById('relatorio-finalizacoes-gol-time-a').textContent = estatisticas['time-a'].finalizacoesGol;
+            document.getElementById('relatorio-finalizacoes-fora-time-a').textContent = estatisticas['time-a'].finalizacoesFora;
+            document.getElementById('relatorio-escanteios-time-a').textContent = estatisticas['time-a'].escanteios;
+            document.getElementById('relatorio-faltas-time-a').textContent = estatisticas['time-a'].faltas;
+            document.getElementById('relatorio-impedimentos-time-a').textContent = estatisticas['time-a'].impedimentos;
+            document.getElementById('relatorio-amarelos-time-a').textContent = estatisticas['time-a'].amarelos;
+            document.getElementById('relatorio-vermelhos-time-a').textContent = estatisticas['time-a'].vermelhos;
+           
+            // Atualizar estatísticas do Time B
+            document.getElementById('relatorio-nome-time-b').textContent = inputNomeTimeB.value || 'Time B';
+           
+            const porcentagemPosseB = calcularPorcentagem(posseTimeB, posseTimeA + posseTimeB);
+            document.getElementById('relatorio-posse-time-b').textContent =
+                `${porcentagemPosseB}% (${formatarTempo(posseTimeB)})`;
+           
+            document.getElementById('relatorio-finalizacoes-gol-time-b').textContent = estatisticas['time-b'].finalizacoesGol;
+            document.getElementById('relatorio-finalizacoes-fora-time-b').textContent = estatisticas['time-b'].finalizacoesFora;
+            document.getElementById('relatorio-escanteios-time-b').textContent = estatisticas['time-b'].escanteios;
+            document.getElementById('relatorio-faltas-time-b').textContent = estatisticas['time-b'].faltas;
+            document.getElementById('relatorio-impedimentos-time-b').textContent = estatisticas['time-b'].impedimentos;
+            document.getElementById('relatorio-amarelos-time-b').textContent = estatisticas['time-b'].amarelos;
+            document.getElementById('relatorio-vermelhos-time-b').textContent = estatisticas['time-b'].vermelhos;
+           
+            // Atualizar jogadores do Time A
+            const jogadoresRelatorioTimeA = document.getElementById('jogadores-relatorio-time-a');
+            jogadoresRelatorioTimeA.innerHTML = '';
+           
+            let melhorJogadorA = null;
+            let melhorNotaA = 0;
+           
+            for (const numero in jogadores['time-a']) {
+                const jogador = jogadores['time-a'][numero];
+                const jogadorElement = document.createElement('div');
+                jogadorElement.className = 'jogador-relatorio';
+               
+                const precisaoPasses = jogador.passesCertos + jogador.passesErrados > 0 ?
+                    calcularPorcentagem(jogador.passesCertos, jogador.passesCertos + jogador.passesErrados) : 0;
+               
+                jogadorElement.innerHTML = `
+                    <div class="nome-jogador-relatorio">${jogador.numero} - ${jogador.nome} (${jogador.posicao}) - Nota: ${jogador.nota.toFixed(1)}</div>
+                    <div class="estatisticas-jogador-relatorio">
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Passes:</span>
+                            <span>${jogador.passesCertos}/${jogador.passesCertos + jogador.passesErrados} (${precisaoPasses}%)</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Finalizações:</span>
+                            <span>${jogador.finalizacoesGol}/${jogador.finalizacoesGol + jogador.finalizacoesFora}</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Desarmes:</span>
+                            <span>${jogador.desarmes}/${jogador.desarmes + jogador.desarmesErrados}</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Faltas:</span>
+                            <span>C: ${jogador.faltasCometidas} | S: ${jogador.faltasRecebidas}</span>
+                        </div>
+                        ${jogador.isGoleiro ? `
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Defesas:</span>
+                            <span>${jogador.defesasFaceis + jogador.defesasDificeis} (${jogador.defesasDificeis} difíceis)</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Gols sofridos:</span>
+                            <span>${jogador.golsSofridos}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+               
+                jogadoresRelatorioTimeA.appendChild(jogadorElement);
+               
+                // Verificar melhor jogador
+                if (jogador.nota > melhorNotaA) {
+                    melhorNotaA = jogador.nota;
+                    melhorJogadorA = jogador;
+                }
+            }
+           
+            // Atualizar jogadores do Time B
+            const jogadoresRelatorioTimeB = document.getElementById('jogadores-relatorio-time-b');
+            jogadoresRelatorioTimeB.innerHTML = '';
+           
+            let melhorJogadorB = null;
+            let melhorNotaB = 0;
+           
+            for (const numero in jogadores['time-b']) {
+                const jogador = jogadores['time-b'][numero];
+                const jogadorElement = document.createElement('div');
+                jogadorElement.className = 'jogador-relatorio';
+               
+                const precisaoPasses = jogador.passesCertos + jogador.passesErrados > 0 ?
+                    calcularPorcentagem(jogador.passesCertos, jogador.passesCertos + jogador.passesErrados) : 0;
+               
+                jogadorElement.innerHTML = `
+                    <div class="nome-jogador-relatorio">${jogador.numero} - ${jogador.nome} (${jogador.posicao}) - Nota: ${jogador.nota.toFixed(1)}</div>
+                    <div class="estatisticas-jogador-relatorio">
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Passes:</span>
+                            <span>${jogador.passesCertos}/${jogador.passesCertos + jogador.passesErrados} (${precisaoPasses}%)</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Finalizações:</span>
+                            <span>${jogador.finalizacoesGol}/${jogador.finalizacoesGol + jogador.finalizacoesFora}</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Desarmes:</span>
+                            <span>${jogador.desarmes}/${jogador.desarmes + jogador.desarmesErrados}</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Faltas:</span>
+                            <span>C: ${jogador.faltasCometidas} | S: ${jogador.faltasRecebidas}</span>
+                        </div>
+                        ${jogador.isGoleiro ? `
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Defesas:</span>
+                            <span>${jogador.defesasFaceis + jogador.defesasDificeis} (${jogador.defesasDificeis} difíceis)</span>
+                        </div>
+                        <div class="item-estatistica-jogador-relatorio">
+                            <span>Gols sofridos:</span>
+                            <span>${jogador.golsSofridos}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                `;
+               
+                jogadoresRelatorioTimeB.appendChild(jogadorElement);
+               
+                // Verificar melhor jogador
+                if (jogador.nota > melhorNotaB) {
+                    melhorNotaB = jogador.nota;
+                    melhorJogadorB = jogador;
+                }
+            }
+           
+            // Adicionar MVP (Melhor Jogador da Partida)
+            let mvp = null;
+            if (melhorJogadorA && melhorJogadorB) {
+                mvp = melhorNotaA > melhorNotaB ? melhorJogadorA : melhorJogadorB;
+            } else if (melhorJogadorA) {
+                mvp = melhorJogadorA;
+            } else if (melhorJogadorB) {
+                mvp = melhorJogadorB;
+            }
+           
+            if (mvp) {
+                const mvpElement = document.createElement('div');
+                mvpElement.className = 'jogador-relatorio';
+                mvpElement.style.backgroundColor = '#f8f8f8';
+                mvpElement.style.borderLeft = `4px solid ${mvp === melhorJogadorA ? 'var(--time-a-cor)' : 'var(--time-b-cor)'}`;
+                mvpElement.innerHTML = `
+                    <h4>Melhor Jogador da Partida (MVP)</h4>
+                    <p><strong>${mvp.numero} - ${mvp.nome}</strong> (${mvp === melhorJogadorA ? inputNomeTimeA.value || 'Time A' : inputNomeTimeB.value || 'Time B'})</p>
+                    <p>Nota: ${mvp.nota.toFixed(1)}</p>
+                    <p>Posição: ${mvp.posicao}</p>
+                `;
+               
+                // Adicionar no início da lista de jogadores do time correspondente
+                if (mvp === melhorJogadorA) {
+                    jogadoresRelatorioTimeA.prepend(mvpElement);
+                } else {
+                    jogadoresRelatorioTimeB.prepend(mvpElement);
+                }
+            }
+           
+            // Atualizar anotações
+            document.getElementById('relatorio-anotacoes').textContent = anotacoesJogo.value || 'Nenhuma anotação registrada.';
+           
+            // Gerar mapas de finalizações (simulação - na prática seria um canvas ou imagem)
+            document.getElementById('mapa-finalizacoes-time-a').alt = 'Mapa de finalizações do Time A';
+            document.getElementById('mapa-finalizacoes-time-b').alt = 'Mapa de finalizações do Time B';
+           
+            // Exibir modal
+            modalRelatorio.style.display = 'flex';
+        }
+       
+        // =============================================
+        // Exportação de dados
+        // =============================================
+       
+        function exportarParaPDF() {
+            // Simulação - na prática usaria uma biblioteca como jsPDF
+            alert('Funcionalidade de exportar para PDF seria implementada aqui com uma biblioteca como jsPDF');
+        }
+       
+        function exportarParaExcel() {
+            // Criar dados CSV
+            let csvContent = "data:text/csv;charset=utf-8,";
+           
+            // Cabeçalho
+            csvContent += `Relatório da Partida: ${inputNomeTimeA.value || 'Time A'} vs ${inputNomeTimeB.value || 'Time B'}\n`;
+            csvContent += `Placar Final: ${placarTimeA} x ${placarTimeB}\n`;
+            csvContent += `Tempo Total: ${formatarTempo(segundosJogo)}\n\n`;
+           
+            // Estatísticas gerais
+            csvContent += "Estatísticas Gerais\n";
+            csvContent += "Time,Finalizações (Gol),Finalizações (Fora),Escanteios,Faltas,Impedimentos,Cartões Amarelos,Cartões Vermelhos,Posse de Bola\n";
+           
+            const porcentagemPosseA = calcularPorcentagem(posseTimeA, posseTimeA + posseTimeB);
+            const porcentagemPosseB = calcularPorcentagem(posseTimeB, posseTimeA + posseTimeB);
+           
+            csvContent += `${inputNomeTimeA.value || 'Time A'},${estatisticas['time-a'].finalizacoesGol},${estatisticas['time-a'].finalizacoesFora},${estatisticas['time-a'].escanteios},${estatisticas['time-a'].faltas},${estatisticas['time-a'].impedimentos},${estatisticas['time-a'].amarelos},${estatisticas['time-a'].vermelhos},${porcentagemPosseA}%\n`;
+            csvContent += `${inputNomeTimeB.value || 'Time B'},${estatisticas['time-b'].finalizacoesGol},${estatisticas['time-b'].finalizacoesFora},${estatisticas['time-b'].escanteios},${estatisticas['time-b'].faltas},${estatisticas['time-b'].impedimentos},${estatisticas['time-b'].amarelos},${estatisticas['time-b'].vermelhos},${porcentagemPosseB}%\n\n`;
+           
+            // Jogadores Time A
+            csvContent += `Jogadores - ${inputNomeTimeA.value || 'Time A'}\n`;
+            csvContent += "Número,Nome,Posição,Passes Certos,Passes Errados,Precisão Passes,Finalizações (Gol),Finalizações (Fora),Desarmes,Desarmado,Faltas Cometidas,Faltas Sofridas,Nota\n";
+           
+            for (const numero in jogadores['time-a']) {
+                const jogador = jogadores['time-a'][numero];
+                const precisaoPasses = jogador.passesCertos + jogador.passesErrados > 0 ?
+                    calcularPorcentagem(jogador.passesCertos, jogador.passesCertos + jogador.passesErrados) : 0;
+               
+                csvContent += `${jogador.numero},"${jogador.nome}",${jogador.posicao},${jogador.passesCertos},${jogador.passesErrados},${precisaoPasses}%,${jogador.finalizacoesGol},${jogador.finalizacoesFora},${jogador.desarmes},${jogador.desarmesErrados},${jogador.faltasCometidas},${jogador.faltasRecebidas},${jogador.nota.toFixed(1)}\n`;
+            }
+           
+            // Jogadores Time B
+            csvContent += `\nJogadores - ${inputNomeTimeB.value || 'Time B'}\n`;
+            csvContent += "Número,Nome,Posição,Passes Certos,Passes Errados,Precisão Passes,Finalizações (Gol),Finalizações (Fora),Desarmes,Desarmado,Faltas Cometidas,Faltas Sofridas,Nota\n";
+           
+            for (const numero in jogadores['time-b']) {
+                const jogador = jogadores['time-b'][numero];
+                const precisaoPasses = jogador.passesCertos + jogador.passesErrados > 0 ?
+                    calcularPorcentagem(jogador.passesCertos, jogador.passesCertos + jogador.passesErrados) : 0;
+               
+                csvContent += `${jogador.numero},"${jogador.nome}",${jogador.posicao},${jogador.passesCertos},${jogador.passesErrados},${precisaoPasses}%,${jogador.finalizacoesGol},${jogador.finalizacoesFora},${jogador.desarmes},${jogador.desarmesErrados},${jogador.faltasCometidas},${jogador.faltasRecebidas},${jogador.nota.toFixed(1)}\n`;
+            }
+           
+            // Anotações
+            csvContent += `\nAnotações\n"${anotacoesJogo.value.replace(/"/g, '""')}"\n`;
+           
+            // Criar link de download
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `relatorio_partida_${inputNomeTimeA.value || 'TimeA'}_vs_${inputNomeTimeB.value || 'TimeB'}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+       
+        // =============================================
+        // Limpar dados
+        // =============================================
+       
+        function limparDados() {
+            if (confirm('Tem certeza que deseja limpar todos os dados? Esta ação não pode ser desfeita.')) {
+                // Zerar cronômetro e posse
+                zerarJogo();
+               
+                // Zerar placar
+                placarTimeA = 0;
+                placarTimeB = 0;
+                atualizarPlacar();
+               
+                // Zerar estatísticas gerais
+                estatisticas = {
+                    'time-a': {
+                        finalizacoesGol: 0,
+                        finalizacoesFora: 0,
+                        escanteios: 0,
+                        faltas: 0,
+                        impedimentos: 0,
+                        amarelos: 0,
+                        vermelhos: 0
+                    },
+                    'time-b': {
+                        finalizacoesGol: 0,
+                        finalizacoesFora: 0,
+                        escanteios: 0,
+                        faltas: 0,
+                        impedimentos: 0,
+                        amarelos: 0,
+                        vermelhos: 0
+                    }
+                };
+               
+                // Atualizar exibição das estatísticas
+                for (const time in estatisticas) {
+                    for (const estatistica in estatisticas[time]) {
+                        const timeChar = time.split('-')[1];
+                        document.getElementById(`time-${timeChar}-${estatistica}`).textContent = '0';
+                    }
+                }
+               
+                // Reinicializar jogadores
+                inicializarJogadores();
+               
+                // Limpar finalizações
+                finalizacoes = {
+                    'time-a': {
+                        '1-tempo': [],
+                        '2-tempo': []
+                    },
+                    'time-b': {
+                        '1-tempo': [],
+                        '2-tempo': []
+                    }
+                };
+               
+                // Redesenhar campo
+                desenharCampoEscalacao();
+               
+                // Limpar anotações
+                anotacoesJogo.value = '';
+               
+                // Fechar modais abertos
+                modalJogador.style.display = 'none';
+                modalRelatorio.style.display = 'none';
+               
+                // Voltar para visualização do campo se estiver no mapa
+                if (secaoMapaFinalizacoes.style.display === 'block') {
+                    secaoMapaFinalizacoes.style.display = 'none';
+                    campoContainer.style.display = 'block';
+                }
+            }
+        }
+       
+        // =============================================
+        // Event Listeners
+        // =============================================
+       
+        // Cronômetro do jogo
+        botaoIniciar.addEventListener('click', iniciarJogo);
+        botaoPausar.addEventListener('click', pausarJogo);
+        botaoZerar.addEventListener('click', zerarJogo);
+       
+        // Posse de bola
+        botaoPosseTimeA.addEventListener('click', () => iniciarPosse('time-a'));
+        botaoPosseTimeB.addEventListener('click', () => iniciarPosse('time-b'));
+        botaoPosseDisputa.addEventListener('click', () => iniciarPosse('disputa'));
+       
+        // Placar
+        document.getElementById('time-a-mais').addEventListener('click', () => {
+            placarTimeA++;
+            atualizarPlacar();
+        });
+       
+        document.getElementById('time-a-menos').addEventListener('click', () => {
+            placarTimeA = Math.max(0, placarTimeA - 1);
+            atualizarPlacar();
+        });
+       
+        document.getElementById('time-b-mais').addEventListener('click', () => {
+            placarTimeB++;
+            atualizarPlacar();
+        });
+       
+        document.getElementById('time-b-menos').addEventListener('click', () => {
+            placarTimeB = Math.max(0, placarTimeB - 1);
+            atualizarPlacar();
+        });
+       
+        // Nomes dos times
+        inputNomeTimeA.addEventListener('input', atualizarNomesTimes);
+        inputNomeTimeB.addEventListener('input', atualizarNomesTimes);
+       
+        // Escalação
+        botaoSelecionarTimeA.addEventListener('click', () => {
+            timeSelecionado = 'time-a';
+            botaoSelecionarTimeA.classList.add('ativo');
+            botaoSelecionarTimeB.classList.remove('ativo');
+            desenharCampoEscalacao();
+        });
+       
+        botaoSelecionarTimeB.addEventListener('click', () => {
+            timeSelecionado = 'time-b';
+            botaoSelecionarTimeB.classList.add('ativo');
+            botaoSelecionarTimeA.classList.remove('ativo');
+            desenharCampoEscalacao();
+        });
+       
+        // Mapa de finalizações
+        botaoMostrarMapa.addEventListener('click', () => {
+            secaoMapaFinalizacoes.style.display = 'block';
+            campoContainer.style.display = 'none';
+            inicializarZonasAtaque();
+        });
+       
+        botaoVoltarCampo.addEventListener('click', () => {
+            secaoMapaFinalizacoes.style.display = 'none';
+            campoContainer.style.display = 'block';
+        });
+       
+        botaoMapa1Tempo.addEventListener('click', () => {
+            // Implementar filtro para mostrar apenas finalizações do 1º tempo
+            alert('Mostrar apenas finalizações do 1º tempo');
+        });
+       
+        botaoMapa2Tempo.addEventListener('click', () => {
+            // Implementar filtro para mostrar apenas finalizações do 2º tempo
+            alert('Mostrar apenas finalizações do 2º tempo');
+        });
+       
+        // Modal de jogador
+        botaoFecharModalJogador.addEventListener('click', () => {
+            modalJogador.style.display = 'none';
+        });
+       
+        // Estatísticas - Time A
+        document.getElementById('time-a-finalizacoes-gol-mais').addEventListener('click', () => {
+            atualizarEstatistica('a', 'finalizacoesGol', estatisticas['time-a'].finalizacoesGol + 1);
+        });
+       
+        document.getElementById('time-a-finalizacoes-gol-menos').addEventListener('click', () => {
+            atualizarEstatistica('a', 'finalizacoesGol', estatisticas['time-a'].finalizacoesGol - 1);
+        });
+       
+        document.getElementById('time-a-finalizacoes-fora-mais').addEventListener('click', () => {
+            atualizarEstatistica('a', 'finalizacoesFora', estatisticas['time-a'].finalizacoesFora + 1);
+        });
+       
+        document.getElementById('time-a-finalizacoes-fora-menos').addEventListener('click', () => {
+            atualizarEstatistica('a', 'finalizacoesFora', estatisticas['time-a'].finalizacoesFora - 1);
+        });
+       
+        document.getElementById('time-a-escanteios-mais').addEventListener('click', () => {
+            atualizarEstatistica('a', 'escanteios', estatisticas['time-a'].escanteios + 1);
+        });
+       
+        document.getElementById('time-a-escanteios-menos').addEventListener('click', () => {
+            atualizarEstatistica('a', 'escanteios', estatisticas['time-a'].escanteios - 1);
+        });
+       
+        document.getElementById('time-a-faltas-mais').addEventListener('click', () => {
+            atualizarEstatistica('a', 'faltas', estatisticas['time-a'].faltas + 1);
+        });
+       
+        document.getElementById('time-a-faltas-menos').addEventListener('click', () => {
+            atualizarEstatistica('a', 'faltas', estatisticas['time-a'].faltas - 1);
+        });
+       
+        document.getElementById('time-a-impedimentos-mais').addEventListener('click', () => {
+            atualizarEstatistica('a', 'impedimentos', estatisticas['time-a'].impedimentos + 1);
+        });
+       
+        document.getElementById('time-a-impedimentos-menos').addEventListener('click', () => {
+            atualizarEstatistica('a', 'impedimentos', estatisticas['time-a'].impedimentos - 1);
+        });
+       
+        document.getElementById('time-a-amarelos-mais').addEventListener('click', () => {
+            atualizarEstatistica('a', 'amarelos', estatisticas['time-a'].amarelos + 1);
+        });
+       
+        document.getElementById('time-a-amarelos-menos').addEventListener('click', () => {
+            atualizarEstatistica('a', 'amarelos', estatisticas['time-a'].amarelos - 1);
+        });
+       
+        document.getElementById('time-a-vermelhos-mais').addEventListener('click', () => {
+            atualizarEstatistica('a', 'vermelhos', estatisticas['time-a'].vermelhos + 1);
+        });
+       
+        document.getElementById('time-a-vermelhos-menos').addEventListener('click', () => {
+            atualizarEstatistica('a', 'vermelhos', estatisticas['time-a'].vermelhos - 1);
+        });
+       
+        // Estatísticas - Time B
+        document.getElementById('time-b-finalizacoes-gol-mais').addEventListener('click', () => {
+            atualizarEstatistica('b', 'finalizacoesGol', estatisticas['time-b'].finalizacoesGol + 1);
+        });
+       
+        document.getElementById('time-b-finalizacoes-gol-menos').addEventListener('click', () => {
+            atualizarEstatistica('b', 'finalizacoesGol', estatisticas['time-b'].finalizacoesGol - 1);
+        });
+       
+        document.getElementById('time-b-finalizacoes-fora-mais').addEventListener('click', () => {
+            atualizarEstatistica('b', 'finalizacoesFora', estatisticas['time-b'].finalizacoesFora + 1);
+        });
+       
+        document.getElementById('time-b-finalizacoes-fora-menos').addEventListener('click', () => {
+            atualizarEstatistica('b', 'finalizacoesFora', estatisticas['time-b'].finalizacoesFora - 1);
+        });
+       
+        document.getElementById('time-b-escanteios-mais').addEventListener('click', () => {
+            atualizarEstatistica('b', 'escanteios', estatisticas['time-b'].escanteios + 1);
+        });
+       
+        document.getElementById('time-b-escanteios-menos').addEventListener('click', () => {
+            atualizarEstatistica('b', 'escanteios', estatisticas['time-b'].escanteios - 1);
+        });
+       
+        document.getElementById('time-b-faltas-mais').addEventListener('click', () => {
+            atualizarEstatistica('b', 'faltas', estatisticas['time-b'].faltas + 1);
+        });
+       
+        document.getElementById('time-b-faltas-menos').addEventListener('click', () => {
+            atualizarEstatistica('b', 'faltas', estatisticas['time-b'].faltas - 1);
+        });
+       
+        document.getElementById('time-b-impedimentos-mais').addEventListener('click', () => {
+            atualizarEstatistica('b', 'impedimentos', estatisticas['time-b'].impedimentos + 1);
+        });
+       
+        document.getElementById('time-b-impedimentos-menos').addEventListener('click', () => {
+            atualizarEstatistica('b', 'impedimentos', estatisticas['time-b'].impedimentos - 1);
+        });
+       
+        document.getElementById('time-b-amarelos-mais').addEventListener('click', () => {
+            atualizarEstatistica('b', 'amarelos', estatisticas['time-b'].amarelos + 1);
+        });
+       
+        document.getElementById('time-b-amarelos-menos').addEventListener('click', () => {
+            atualizarEstatistica('b', 'amarelos', estatisticas['time-b'].amarelos - 1);
+        });
+       
+        document.getElementById('time-b-vermelhos-mais').addEventListener('click', () => {
+            atualizarEstatistica('b', 'vermelhos', estatisticas['time-b'].vermelhos + 1);
+        });
+       
+        document.getElementById('time-b-vermelhos-menos').addEventListener('click', () => {
+            atualizarEstatistica('b', 'vermelhos', estatisticas['time-b'].vermelhos - 1);
+        });
+       
+        // Relatório
+        botaoGerarRelatorio.addEventListener('click', gerarRelatorio);
+        botaoLimparDados.addEventListener('click', limparDados);
+        botaoFecharModalRelatorio.addEventListener('click', () => {
+            modalRelatorio.style.display = 'none';
+        });
+       
+        botaoImprimirRelatorio.addEventListener('click', () => {
+            window.print();
+        });
+       
+        botaoExportarPDF.addEventListener('click', exportarParaPDF);
+        botaoExportarExcel.addEventListener('click', exportarParaExcel);
+       
+        // Abas do relatório
+        abasBotoes.forEach(botao => {
+            botao.addEventListener('click', function() {
+                // Remover classe ativa de todos os botões
+                abasBotoes.forEach(b => b.classList.remove('ativo'));
+                // Adicionar classe ativa apenas ao botão clicado
+                this.classList.add('ativo');
+               
+                // Esconder todos os conteúdos
+                abasConteudo.forEach(conteudo => conteudo.classList.remove('ativo'));
+                // Mostrar apenas o conteúdo correspondente
+                const abaId = this.getAttribute('data-aba');
+                document.getElementById(`aba-${abaId}`).classList.add('ativo');
+            });
+        });
+       
+        // Fechar modais ao clicar fora
+        window.addEventListener('click', (event) => {
+            if (event.target === modalJogador) {
+                modalJogador.style.display = 'none';
+            }
+            if (event.target === modalRelatorio) {
+                modalRelatorio.style.display = 'none';
+            }
+        });
+       
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            inicializarJogadores();
+            atualizarNomesTimes();
+            desenharCampoEscalacao();
+            inicializarZonasAtaque();
+           
+            // Configuração inicial do time selecionado
+            timeSelecionado = 'time-a';
+            botaoSelecionarTimeA.classList.add('ativo');
+            botaoSelecionarTimeB.classList.remove('ativo');
+        });
+    </script>
+</body>
+</html>
